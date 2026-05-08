@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CartGuardian — Dashboard</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+         background:#0f172a;color:#e2e8f0;min-height:100vh}
+    /* Nav */
+    nav{background:#1e293b;border-bottom:1px solid #334155;padding:0 24px;height:60px;
+        display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+    .nav-logo{font-size:18px;font-weight:800;color:#6366f1;display:flex;align-items:center;gap:8px}
+    .nav-right{display:flex;align-items:center;gap:16px}
+    .nav-user{font-size:13px;color:#94a3b8}
+    .btn-sm{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none}
+    .btn-primary{background:#6366f1;color:#fff}
+    .btn-outline{background:transparent;color:#94a3b8;border:1px solid #334155}
+    .btn-outline:hover{color:#e2e8f0;border-color:#475569}
+    /* Layout */
+    .layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 60px)}
+    /* Sidebar */
+    .sidebar{background:#1e293b;border-right:1px solid #334155;padding:20px 0}
+    .sidebar-item{padding:11px 20px;display:flex;align-items:center;gap:10px;
+                  cursor:pointer;color:#94a3b8;font-size:14px;font-weight:500;
+                  border-left:3px solid transparent;transition:.15s}
+    .sidebar-item:hover{color:#e2e8f0;background:#243044}
+    .sidebar-item.active{color:#6366f1;border-left-color:#6366f1;background:#1a2540}
+    .sidebar-icon{font-size:16px;width:20px;text-align:center}
+    /* Main */
+    .main{padding:28px 32px;overflow-y:auto}
+    .page{display:none}.page.active{display:block}
+    .page-title{font-size:22px;font-weight:700;color:#f1f5f9;margin-bottom:4px}
+    .page-sub{font-size:14px;color:#64748b;margin-bottom:24px}
+    /* Stat cards */
+    .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+    .stat-card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px}
+    .stat-label{font-size:12px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+    .stat-value{font-size:28px;font-weight:800;color:#f1f5f9}
+    .stat-sub{font-size:12px;color:#64748b;margin-top:4px}
+    .stat-up{color:#22c55e}.stat-down{color:#ef4444}
+    /* Cards */
+    .card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:22px;margin-bottom:20px}
+    .card-title{font-size:15px;font-weight:700;color:#f1f5f9;margin-bottom:14px}
+    /* Script tag box */
+    .script-box{background:#0f172a;border:1px solid #334155;border-radius:10px;
+                padding:16px;font-family:monospace;font-size:12px;color:#a9dc76;
+                white-space:pre-wrap;word-break:break-all;position:relative}
+    .copy-btn{position:absolute;top:10px;right:10px;background:#334155;color:#e2e8f0;
+              border:none;border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer}
+    .copy-btn:hover{background:#475569}
+    /* Settings form */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .form-field label{display:block;font-size:12px;font-weight:600;color:#94a3b8;
+                      text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
+    .form-field input,.form-field select{width:100%;padding:9px 12px;background:#0f172a;
+      border:1px solid #334155;border-radius:8px;color:#e2e8f0;font-size:14px;outline:none}
+    .form-field input:focus,.form-field select:focus{border-color:#6366f1}
+    .form-field select option{background:#1e293b}
+    .toggle{display:flex;align-items:center;gap:10px}
+    .toggle input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:#6366f1}
+    .save-btn{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;
+              border-radius:10px;padding:11px 24px;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px}
+    .save-btn:hover{opacity:.9}
+    /* Alert */
+    .alert{padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:16px;display:none}
+    .alert.success{background:#052e16;color:#4ade80;border:1px solid #166534}
+    .alert.error{background:#2d0a0a;color:#f87171;border:1px solid #991b1b}
+    /* Holdout */
+    .holdout-row{display:flex;align-items:center;gap:12px;padding:14px;
+                 background:#0f172a;border-radius:10px;margin-bottom:10px}
+    .holdout-label{font-size:13px;font-weight:600;color:#94a3b8;width:100px}
+    .holdout-bar-wrap{flex:1;background:#1e293b;border-radius:6px;height:10px;overflow:hidden}
+    .holdout-bar{height:100%;border-radius:6px;background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+    .holdout-val{font-size:14px;font-weight:700;color:#e2e8f0;width:50px;text-align:right}
+    .lift-box{background:linear-gradient(135deg,#052e16,#0a3d1f);border:1px solid #166534;
+              border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:16px}
+    .lift-num{font-size:36px;font-weight:800;color:#4ade80}
+    .lift-label{font-size:13px;color:#86efac}
+    /* API key */
+    .api-key-row{display:flex;align-items:center;gap:10px}
+    .api-key-val{flex:1;background:#0f172a;border:1px solid #334155;border-radius:8px;
+                 padding:9px 12px;font-family:monospace;font-size:13px;color:#a9dc76}
+    .loading{text-align:center;padding:60px;color:#475569;font-size:14px}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">🛒 CartGuardian</div>
+  <div class="nav-right">
+    <span class="nav-user" id="nav-user">Loading...</span>
+    <button class="btn-sm btn-outline" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-item active" onclick="showPage('overview')">
+      <span class="sidebar-icon">📊</span> Overview
+    </div>
+    <div class="sidebar-item" onclick="showPage('install')">
+      <span class="sidebar-icon">🔌</span> Install Plugin
+    </div>
+    <div class="sidebar-item" onclick="showPage('analytics')">
+      <span class="sidebar-icon">📈</span> Analytics
+    </div>
+    <div class="sidebar-item" onclick="showPage('settings')">
+      <span class="sidebar-icon">⚙️</span> Settings
+    </div>
+    <div class="sidebar-item" onclick="window.open('/mock-store','_blank')">
+      <span class="sidebar-icon">🏪</span> Test Store ↗
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="page-title">Overview</div>
+      <div class="page-sub" id="overview-sub">Last 7 days</div>
+      <div class="stat-grid" id="stat-grid">
+        <div class="loading">Loading stats...</div>
+      </div>
+      <div class="card" id="holdout-card" style="display:none">
+        <div class="card-title">True Lift (Control vs Treatment)</div>
+        <div id="holdout-content"></div>
+      </div>
+    </div>
+
+    <!-- INSTALL -->
+    <div class="page" id="page-install">
+      <div class="page-title">Install Plugin</div>
+      <div class="page-sub">Paste this tag into your website before the closing &lt;/body&gt; tag</div>
+
+      <div class="card">
+        <div class="card-title">Your Script Tag</div>
+        <div class="script-box" id="script-tag-box">Loading...
+          <button class="copy-btn" onclick="copyScript()">Copy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Connect Your Cart</div>
+        <div class="script-box"><button class="copy-btn" onclick="copyCartCode()">Copy</button>// Call when cart changes:
+CartGuardian.updateCart(
+  89.99,                        // total cart value
+  [{ name: "Blue T-Shirt" }],   // cart items array
+  "customer@email.com"          // optional email for recovery
+);
+
+// Call when customer completes purchase:
+CartGuardian.trackConversion();</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Your API Key</div>
+        <div class="api-key-row">
+          <div class="api-key-val" id="api-key-val">Loading...</div>
+          <button class="btn-sm btn-outline" onclick="copyAPIKey()">Copy</button>
+          <button class="btn-sm btn-outline" style="color:#f87171;border-color:#7f1d1d"
+                  onclick="rotateKey()">Rotate</button>
+        </div>
+        <p style="font-size:12px;color:#475569;margin-top:8px">
+          Keep this secret. Rotating creates a new key — update your site immediately.
+        </p>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="page" id="page-analytics">
+      <div class="page-title">Analytics</div>
+      <div class="page-sub">Recovery performance</div>
+      <div class="stat-grid" id="analytics-stat-grid">
+        <div class="loading">Loading...</div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-title">Settings</div>
+      <div class="page-sub">Configure your CartGuardian plugin behaviour</div>
+      <div class="alert" id="settings-alert"></div>
+
+      <div class="card">
+        <div class="card-title">Store Configuration</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Store Name</label>
+            <input type="text" id="set-name" placeholder="My Store"/>
+          </div>
+          <div class="form-field">
+            <label>Store Domain</label>
+            <input type="text" id="set-domain" placeholder="mystore.com"/>
+          </div>
+          <div class="form-field">
+            <label>Brand Tone</label>
+            <select id="set-tone">
+              <option value="friendly">Friendly</option>
+              <option value="professional">Professional</option>
+              <option value="urgent">Urgent</option>
+              <option value="luxury">Luxury</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Max Discount (%)</label>
+            <input type="number" id="set-discount" min="0" max="50" placeholder="15"/>
+          </div>
+          <div class="form-field">
+            <label>Risk Threshold (0–100)</label>
+            <input type="number" id="set-threshold" min="10" max="100" placeholder="40"/>
+          </div>
+          <div class="form-field">
+            <label>Human Review Above ($)</label>
+            <input type="number" id="set-review" min="0" placeholder="500"/>
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:20px">
+          <label class="toggle">
+            <input type="checkbox" id="set-discounts"/> Allow discounts
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="set-email-enabled"/> Enable email recovery
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="set-sms-enabled"/> Enable SMS recovery
+          </label>
+        </div>
+        <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = '';
+let tenantData = null;
+let userData   = null;
+
+// ── Init ─────────────────────────────────────────────────────────
+async function init() {
+  try {
+    const r = await fetch(`${API}/api/auth/me`, { credentials:'include' });
+    if (!r.ok) { window.location.href = '/'; return; }
+    const d = await r.json();
+    userData   = d.user;
+    tenantData = d.tenants?.[0];
+    document.getElementById('nav-user').textContent =
+      `${userData.name || userData.email}  ·  ${tenantData?.name || 'No store'}`;
+    await loadStats();
+    await loadInstall();
+    await loadSettings();
+  } catch(e) {
+    window.location.href = '/';
+  }
+}
+
+// ── Navigation ────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── Stats ─────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const r = await fetch(`${API}/api/tenant/stats?days=7`, { credentials:'include' });
+    const d = await r.json();
+    const s = d.stats;
+
+    const rr = s.abandonedSessions
+      ? ((s.recoveredSessions / s.abandonedSessions) * 100).toFixed(1)
+      : '0.0';
+
+    document.getElementById('stat-grid').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-label">Active Sessions</div>
+        <div class="stat-value">${s.activeSessions || 0}</div>
+        <div class="stat-sub">Live visitors right now</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Abandoned</div>
+        <div class="stat-value">${s.abandonedSessions || 0}</div>
+        <div class="stat-sub">Last 7 days</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Recovered</div>
+        <div class="stat-value stat-up">${s.recoveredSessions || 0}</div>
+        <div class="stat-sub">Returned and purchased</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Revenue Recovered</div>
+        <div class="stat-value stat-up">$${(s.revenueRecovered || 0).toFixed(2)}</div>
+        <div class="stat-sub">Last 7 days</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Recovery Rate</div>
+        <div class="stat-value">${rr}%</div>
+        <div class="stat-sub">Of abandoned sessions</div>
+      </div>
+    `;
+
+    // Holdout
+    if (s.holdout && (s.holdout.controlRate || s.holdout.treatmentRate)) {
+      document.getElementById('holdout-card').style.display = 'block';
+      const h = s.holdout;
+      document.getElementById('holdout-content').innerHTML = `
+        <div class="holdout-row">
+          <div class="holdout-label">Control</div>
+          <div class="holdout-bar-wrap">
+            <div class="holdout-bar" style="width:${h.controlRate}%;background:#475569"></div>
+          </div>
+          <div class="holdout-val">${h.controlRate}%</div>
+        </div>
+        <div class="holdout-row">
+          <div class="holdout-label">Treatment</div>
+          <div class="holdout-bar-wrap">
+            <div class="holdout-bar" style="width:${h.treatmentRate}%"></div>
+          </div>
+          <div class="holdout-val">${h.treatmentRate}%</div>
+        </div>
+        <div class="lift-box" style="margin-top:14px">
+          <div class="lift-num">+${h.trueLift.toFixed(1)}%</div>
+          <div>
+            <div class="lift-label" style="font-size:15px;font-weight:700;margin-bottom:2px">
+              True Incremental Lift
+            </div>
+            <div class="lift-label">
+              CartGuardian is recovering ${h.trueLift.toFixed(1)}% more sessions
+              than would recover naturally.
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // Mirror to analytics page
+    document.getElementById('analytics-stat-grid').innerHTML =
+      document.getElementById('stat-grid').innerHTML;
+
+  } catch(e) {
+    document.getElementById('stat-grid').innerHTML =
+      '<div class="loading" style="color:#ef4444">Failed to load stats. Is server running?</div>';
+  }
+}
+
+// ── Install ───────────────────────────────────────────────────────
+async function loadInstall() {
+  try {
+    const r = await fetch(`${API}/api/tenant/script-tag`, { credentials:'include' });
+    const d = await r.json();
+    document.getElementById('script-tag-box').innerHTML =
+      `${escapeHtml(d.scriptTag)}<button class="copy-btn" onclick="copyScript()">Copy</button>`;
+    document.getElementById('api-key-val').textContent = d.apiKey;
+    window._scriptTag = d.scriptTag;
+    window._apiKey    = d.apiKey;
+  } catch(e) {
+    document.getElementById('script-tag-box').textContent = 'Failed to load script tag.';
+  }
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function copyScript()  { navigator.clipboard.writeText(window._scriptTag || ''); showCopied('Script tag copied!'); }
+function copyAPIKey()  { navigator.clipboard.writeText(window._apiKey    || ''); showCopied('API key copied!'); }
+function copyCartCode(){ navigator.clipboard.writeText(
+  `CartGuardian.updateCart(total, items, email);\nCartGuardian.trackConversion();`);
+  showCopied('Code copied!'); }
+
+function showCopied(msg) {
+  const el = document.createElement('div');
+  el.textContent = msg;
+  Object.assign(el.style, {
+    position:'fixed',bottom:'24px',right:'24px',background:'#1e293b',
+    color:'#4ade80',padding:'10px 18px',borderRadius:'10px',
+    fontSize:'13px',fontWeight:'600',zIndex:'9999',
+    border:'1px solid #166534',boxShadow:'0 4px 16px rgba(0,0,0,.3)'
+  });
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+}
+
+async function rotateKey() {
+  if (!confirm('Rotate API key? Your current script tag will stop working until updated.')) return;
+  try {
+    const r = await fetch(`${API}/api/tenant/regenerate-key`, {
+      method:'POST', credentials:'include'
+    });
+    const d = await r.json();
+    if (r.ok) { window._apiKey = d.apiKey; await loadInstall(); showCopied('API key rotated!'); }
+  } catch(e) {}
+}
+
+// ── Settings ──────────────────────────────────────────────────────
+async function loadSettings() {
+  try {
+    const r = await fetch(`${API}/api/tenant/settings`, { credentials:'include' });
+    const d = await r.json();
+    const t = d.tenant;
+    document.getElementById('set-name').value      = t.name || '';
+    document.getElementById('set-domain').value    = t.domain || '';
+    document.getElementById('set-tone').value      = t.brand_tone || 'friendly';
+    document.getElementById('set-discount').value  = t.max_discount ?? 15;
+    document.getElementById('set-threshold').value = t.risk_threshold ?? 40;
+    document.getElementById('set-review').value    = t.human_review_above ?? 500;
+    document.getElementById('set-discounts').checked     = !!t.allow_discounts;
+    document.getElementById('set-email-enabled').checked = !!t.email_enabled;
+    document.getElementById('set-sms-enabled').checked   = !!t.sms_enabled;
+  } catch(e) {}
+}
+
+async function saveSettings() {
+  const payload = {
+    name:               document.getElementById('set-name').value.trim(),
+    domain:             document.getElementById('set-domain').value.trim(),
+    brand_tone:         document.getElementById('set-tone').value,
+    max_discount:       parseInt(document.getElementById('set-discount').value),
+    risk_threshold:     parseInt(document.getElementById('set-threshold').value),
+    human_review_above: parseFloat(document.getElementById('set-review').value),
+    allow_discounts:    document.getElementById('set-discounts').checked,
+    email_enabled:      document.getElementById('set-email-enabled').checked,
+    sms_enabled:        document.getElementById('set-sms-enabled').checked,
+  };
+  try {
+    const r = await fetch(`${API}/api/tenant/settings`, {
+      method:'PUT', credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload),
+    });
+    const d = await r.json();
+    const al = document.getElementById('settings-alert');
+    al.textContent = d.error || d.message || (r.ok ? 'Saved!' : 'Error saving.');
+    al.className   = `alert ${r.ok ? 'success' : 'error'}`;
+    al.style.display = 'block';
+    setTimeout(() => al.style.display = 'none', 3000);
+  } catch(e) {}
+}
+
+// ── Logout ────────────────────────────────────────────────────────
+async function logout() {
+  await fetch(`${API}/api/auth/logout`, { method:'POST', credentials:'include' });
+  window.location.href = '/';
+}
+
+init();
+</script>
+</body>
+</html>

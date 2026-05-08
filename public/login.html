@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CartGuardian — Login</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+         background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+         min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+    .card{background:#fff;border-radius:24px;padding:40px 36px;width:100%;max-width:420px;
+          box-shadow:0 32px 80px rgba(0,0,0,0.4)}
+    .logo{text-align:center;margin-bottom:28px}
+    .logo-icon{width:52px;height:52px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+               border-radius:16px;display:flex;align-items:center;justify-content:center;
+               font-size:24px;margin:0 auto 10px}
+    .logo-text{font-size:22px;font-weight:800;color:#1e293b}
+    .logo-sub{font-size:13px;color:#64748b;margin-top:2px}
+    .tabs{display:flex;background:#f1f5f9;border-radius:12px;padding:4px;margin-bottom:28px}
+    .tab{flex:1;padding:9px;text-align:center;border-radius:9px;cursor:pointer;
+         font-size:14px;font-weight:600;color:#64748b;border:none;background:none;transition:.2s}
+    .tab.active{background:#fff;color:#6366f1;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+    .panel{display:none}.panel.active{display:block}
+    label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5px}
+    input{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:10px;
+          font-size:14px;color:#1e293b;outline:none;transition:.2s}
+    input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+    .field{margin-bottom:16px}
+    .btn{width:100%;padding:13px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+         color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;
+         cursor:pointer;transition:.2s;margin-top:4px}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.4)}
+    .btn:disabled{opacity:.6;transform:none;cursor:not-allowed}
+    .btn-outline{background:#fff;color:#6366f1;border:2px solid #6366f1;margin-top:10px}
+    .msg{padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;display:none}
+    .msg.success{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+    .msg.error{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+    .msg.info{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+    .otp-row{display:flex;gap:10px;justify-content:center;margin:8px 0 16px}
+    .otp-box{width:48px;height:56px;border:2px solid #e2e8f0;border-radius:10px;
+             text-align:center;font-size:22px;font-weight:800;color:#6366f1;outline:none}
+    .otp-box:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+    .resend{text-align:center;font-size:13px;color:#64748b;margin-top:12px}
+    .resend a{color:#6366f1;cursor:pointer;font-weight:600;text-decoration:none}
+    .divider{text-align:center;color:#94a3b8;font-size:12px;margin:10px 0}
+    .footer{text-align:center;font-size:12px;color:#94a3b8;margin-top:20px}
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🛒</div>
+    <div class="logo-text">CartGuardian</div>
+    <div class="logo-sub">AI Cart Recovery Platform</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('login')">Sign In</button>
+    <button class="tab" onclick="switchTab('register')">Register</button>
+  </div>
+
+  <!-- ── LOGIN ── -->
+  <div class="panel active" id="panel-login">
+    <div class="msg" id="login-msg"></div>
+
+    <!-- Step 1: Enter email -->
+    <div id="login-step1">
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="login-email" placeholder="you@yourstore.com" autocomplete="email"/>
+      </div>
+      <button class="btn" onclick="sendLoginOTP()">Send Login Code</button>
+    </div>
+
+    <!-- Step 2: Enter OTP -->
+    <div id="login-step2" style="display:none">
+      <p style="font-size:14px;color:#64748b;margin-bottom:16px;text-align:center">
+        Enter the 6-digit code sent to <b id="login-email-display"></b>
+      </p>
+      <div class="otp-row" id="otp-boxes"></div>
+      <button class="btn" onclick="verifyLoginOTP()">Verify & Sign In</button>
+      <div class="resend">
+        Didn't get it? <a onclick="resendOTP()">Resend code</a>
+      </div>
+      <button class="btn btn-outline" onclick="backToEmail()">← Change email</button>
+    </div>
+  </div>
+
+  <!-- ── REGISTER ── -->
+  <div class="panel" id="panel-register">
+    <div class="msg" id="reg-msg"></div>
+
+    <!-- Step 1: Details -->
+    <div id="reg-step1">
+      <div class="field">
+        <label>Your name</label>
+        <input type="text" id="reg-name" placeholder="Jane Smith" autocomplete="name"/>
+      </div>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="reg-email" placeholder="jane@yourstore.com" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label>Store name</label>
+        <input type="text" id="reg-store" placeholder="My Awesome Store"/>
+      </div>
+      <button class="btn" onclick="register()">Create Account</button>
+    </div>
+
+    <!-- Step 2: Verify email -->
+    <div id="reg-step2" style="display:none">
+      <p style="font-size:14px;color:#64748b;margin-bottom:16px;text-align:center">
+        Check your email for the verification code.
+      </p>
+      <div class="otp-row" id="reg-otp-boxes"></div>
+      <button class="btn" onclick="verifyEmail()">Verify Email</button>
+      <div class="resend">
+        Didn't get it? <a onclick="resendVerify()">Resend code</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">By continuing you agree to CartGuardian's Terms of Service</div>
+</div>
+
+<script>
+const API = '';
+let loginEmail = '';
+let regEmail   = '';
+
+// ── Tab switch ──────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) =>
+    t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('panel-login').classList.toggle('active', tab==='login');
+  document.getElementById('panel-register').classList.toggle('active', tab==='register');
+}
+
+// ── OTP boxes builder ───────────────────────────────────────────
+function buildOTPBoxes(containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.maxLength = 1; inp.inputMode = 'numeric';
+    inp.className = 'otp-box'; inp.id = `${containerId}-${i}`;
+    inp.addEventListener('input', e => {
+      if (e.target.value && i < 5) document.getElementById(`${containerId}-${i+1}`).focus();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !e.target.value && i > 0)
+        document.getElementById(`${containerId}-${i-1}`).focus();
+    });
+    container.appendChild(inp);
+  }
+  document.getElementById(`${containerId}-0`).focus();
+}
+
+function getOTP(containerId) {
+  return Array.from({length:6}, (_,i) =>
+    (document.getElementById(`${containerId}-${i}`)?.value || '')).join('');
+}
+
+// ── Message helper ──────────────────────────────────────────────
+function showMsg(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text; el.className = `msg ${type}`; el.style.display = 'block';
+}
+function hideMsg(id) { document.getElementById(id).style.display = 'none'; }
+
+// ── LOGIN FLOW ──────────────────────────────────────────────────
+async function sendLoginOTP() {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) return showMsg('login-msg', 'Please enter your email.', 'error');
+  hideMsg('login-msg');
+
+  const btn = document.querySelector('#panel-login .btn');
+  btn.disabled = true; btn.textContent = 'Sending...';
+
+  try {
+    const r = await fetch(`${API}/api/auth/login`, {
+      method:'POST', credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email }),
+    });
+    const d = await r.json();
+
+    if (r.status === 403 && d.needsVerification) {
+      showMsg('login-msg', 'Please verify your email first. Check your inbox.', 'info');
+      btn.disabled = false; btn.textContent = 'Send Login Code';
+      return;
+    }
+
+    loginEmail = email;
+    document.getElementById('login-email-display').textContent = email;
+    document.getElementById('login-step1').style.display = 'none';
+    document.getElementById('login-step2').style.display = 'block';
+    buildOTPBoxes('otp-boxes');
+    showMsg('login-msg', d.message || 'Code sent! Check your email.', 'success');
+
+  } catch(e) {
+    showMsg('login-msg', 'Network error. Is the server running?', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Send Login Code';
+  }
+}
+
+async function verifyLoginOTP() {
+  const otp = getOTP('otp-boxes');
+  if (otp.length < 6) return showMsg('login-msg', 'Enter all 6 digits.', 'error');
+
+  const btn = document.querySelector('#login-step2 .btn');
+  btn.disabled = true; btn.textContent = 'Verifying...';
+
+  try {
+    const r = await fetch(`${API}/api/auth/verify-otp`, {
+      method:'POST', credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email: loginEmail, otp }),
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      showMsg('login-msg', d.error || 'Invalid code.', 'error');
+      btn.disabled = false; btn.textContent = 'Verify & Sign In';
+      return;
+    }
+    // Store token for WS auth
+    if (d.token) localStorage.setItem('cg_token', d.token);
+    window.location.href = '/dashboard';
+  } catch(e) {
+    showMsg('login-msg', 'Network error.', 'error');
+    btn.disabled = false; btn.textContent = 'Verify & Sign In';
+  }
+}
+
+function backToEmail() {
+  document.getElementById('login-step1').style.display = 'block';
+  document.getElementById('login-step2').style.display = 'none';
+  hideMsg('login-msg');
+}
+
+function resendOTP() {
+  document.getElementById('login-email').value = loginEmail;
+  backToEmail();
+  sendLoginOTP();
+}
+
+// ── REGISTER FLOW ───────────────────────────────────────────────
+async function register() {
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const store = document.getElementById('reg-store').value.trim();
+  if (!name || !email || !store)
+    return showMsg('reg-msg', 'Please fill in all fields.', 'error');
+
+  const btn = document.querySelector('#reg-step1 .btn');
+  btn.disabled = true; btn.textContent = 'Creating...';
+
+  try {
+    const r = await fetch(`${API}/api/auth/register`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ name, email, storeName: store }),
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      showMsg('reg-msg', d.error || 'Registration failed.', 'error');
+      btn.disabled = false; btn.textContent = 'Create Account';
+      return;
+    }
+    regEmail = email;
+    document.getElementById('reg-step1').style.display = 'none';
+    document.getElementById('reg-step2').style.display = 'block';
+    buildOTPBoxes('reg-otp-boxes');
+    showMsg('reg-msg', 'Check your email for the verification code.', 'success');
+  } catch(e) {
+    showMsg('reg-msg', 'Network error.', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create Account';
+  }
+}
+
+async function verifyEmail() {
+  const otp = getOTP('reg-otp-boxes');
+  if (otp.length < 6) return showMsg('reg-msg', 'Enter all 6 digits.', 'error');
+
+  const btn = document.querySelector('#reg-step2 .btn');
+  btn.disabled = true; btn.textContent = 'Verifying...';
+
+  try {
+    const r = await fetch(`${API}/api/auth/verify-email`, {
+      method:'POST', credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email: regEmail, otp }),
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      showMsg('reg-msg', d.error || 'Invalid code.', 'error');
+      btn.disabled = false; btn.textContent = 'Verify Email';
+      return;
+    }
+    showMsg('reg-msg', 'Email verified! Redirecting to dashboard...', 'success');
+    setTimeout(() => window.location.href = '/dashboard', 1200);
+  } catch(e) {
+    showMsg('reg-msg', 'Network error.', 'error');
+    btn.disabled = false; btn.textContent = 'Verify Email';
+  }
+}
+
+function resendVerify() {
+  document.getElementById('reg-step1').style.display = 'block';
+  document.getElementById('reg-step2').style.display = 'none';
+  document.getElementById('reg-email').value = regEmail;
+}
+
+// ── Enter key support ───────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (document.getElementById('panel-login').classList.contains('active')) {
+    document.getElementById('login-step1').style.display !== 'none'
+      ? sendLoginOTP() : verifyLoginOTP();
+  }
+});
+</script>
+</body>
+</html>

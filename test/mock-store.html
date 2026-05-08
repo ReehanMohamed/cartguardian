@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <!--
+    CartGuardian Beta — Mock Test Store
+    Server config injected into <meta> tags so no values are hardcoded in JS.
+    Change CG_SERVER and CG_TENANT here to point to a different environment.
+  -->
+  <meta name="cg-server" content="ws://localhost:3000"/>
+  <meta name="cg-tenant" content=""/>
+  <title>StyleHaven — CartGuardian Test Store</title>
+  <style>
+    :root{--p:#6366f1;--pd:#4f46e5;--bg:#f8fafc;--brd:#e2e8f0;--txt:#1e293b;--mut:#64748b}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--txt)}
+    nav{background:#fff;border-bottom:1px solid var(--brd);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+    .logo{font-size:20px;font-weight:800;color:var(--p)}
+    .nav-links{display:flex;gap:24px}
+    .nav-links a{text-decoration:none;color:var(--mut);font-size:14px;font-weight:500;cursor:pointer}
+    .nav-links a:hover{color:var(--p)}
+    .cart-btn{background:var(--p);color:#fff;border:none;border-radius:10px;padding:8px 18px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+    .cart-ct{background:#fff;color:var(--p);border-radius:50%;width:18px;height:18px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+    .hero{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;padding:56px 32px;text-align:center}
+    .hero h1{font-size:36px;font-weight:800;margin-bottom:12px}
+    .hero p{font-size:16px;opacity:.85;margin-bottom:20px}
+    .hero-badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:6px 16px;font-size:13px;font-weight:600}
+    .section{padding:48px 32px;max-width:1100px;margin:0 auto}
+    .sec-title{font-size:22px;font-weight:700;margin-bottom:24px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+    .card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--brd);transition:transform .2s,box-shadow .2s;cursor:pointer}
+    .card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+    .card-img{height:180px;display:flex;align-items:center;justify-content:center;font-size:64px}
+    .card-body{padding:14px 16px 16px}
+    .card-name{font-size:15px;font-weight:600;margin-bottom:4px}
+    .card-meta{font-size:12px;color:var(--mut);margin-bottom:10px}
+    .card-foot{display:flex;align-items:center;justify-content:space-between}
+    .price{font-size:18px;font-weight:800;color:var(--p)}
+    .orig{font-size:12px;color:var(--mut);text-decoration:line-through;margin-left:4px;font-weight:400}
+    .add-btn{background:var(--p);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s}
+    .add-btn:hover{background:var(--pd)}
+    .add-btn.added{background:#22c55e}
+    .badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-bottom:8px}
+    .b-sale{background:#fee2e2;color:#dc2626}
+    .b-new{background:#dcfce7;color:#16a34a}
+    .b-hot{background:#fef3c7;color:#d97706}
+    .trust-bar{background:#fff;border-top:1px solid var(--brd);padding:32px}
+    .trust-inner{max-width:800px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center}
+    .trust-item .ti{font-size:28px;margin-bottom:8px}
+    .trust-item .tt{font-size:14px;font-weight:600;margin-bottom:4px}
+    .trust-item .tx{font-size:13px;color:var(--mut)}
+    .rlink{color:var(--p);text-decoration:underline;cursor:pointer}
+    .cart-panel{position:fixed;top:0;right:-400px;width:380px;height:100vh;background:#fff;border-left:1px solid var(--brd);z-index:1000;transition:right .3s;overflow-y:auto;box-shadow:-8px 0 32px rgba(0,0,0,.1)}
+    .cart-panel.open{right:0}
+    .cart-hdr{padding:20px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center}
+    .cart-hdr-title{font-size:18px;font-weight:700}
+    .cart-x{background:none;border:none;font-size:20px;cursor:pointer;color:var(--mut)}
+    .cart-items{padding:16px}
+    .ci{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--brd)}
+    .ci-img{font-size:32px;width:48px;text-align:center}
+    .ci-info{flex:1}
+    .ci-name{font-size:14px;font-weight:600}
+    .ci-price{font-size:13px;color:var(--mut)}
+    .ci-rm{background:none;border:none;color:#ef4444;cursor:pointer;font-size:18px}
+    .cart-empty{text-align:center;padding:40px;color:var(--mut);font-size:14px}
+    .cart-ftr{padding:20px;border-top:1px solid var(--brd)}
+    .cart-total{display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-bottom:16px}
+    .checkout-btn{width:100%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer}
+    /* Debug Panel */
+    #cg-debug{position:fixed;bottom:24px;left:24px;background:#1e293b;color:#fff;border-radius:12px;padding:14px 16px;font-size:12px;font-family:monospace;z-index:2000;max-width:290px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+    .dbg-title{font-weight:700;color:#a78bfa;margin-bottom:10px;font-size:11px;letter-spacing:.5px}
+    .dbg-row{display:flex;justify-content:space-between;margin-bottom:4px;gap:12px}
+    .dbg-lbl{color:#94a3b8}
+    .dbg-val{color:#e2e8f0;font-weight:600}
+    .dbg-btns{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+    .dbg-note{color:#94a3b8;font-size:10px;margin-bottom:2px}
+    .dbg-btn{background:#334155;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:11px;cursor:pointer;text-align:left;font-family:monospace;transition:background .2s;width:100%}
+    .dbg-btn:hover{background:#475569}
+    .dbg-btn.red{background:#7f1d1d}
+    .dbg-btn.red:hover{background:#991b1b}
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">StyleHaven ✨</span>
+  <div class="nav-links">
+    <a>Women</a>
+    <a>Men</a>
+    <a class="rlink" id="returns-nav">Returns</a>
+    <a>About</a>
+  </div>
+  <button class="cart-btn" onclick="toggleCart()">
+    🛍️ Cart <span class="cart-ct" id="cart-count">0</span>
+  </button>
+</nav>
+
+<div class="hero">
+  <h1>Summer Collection 2025 ☀️</h1>
+  <p>Fresh styles for the season — free shipping on orders over $35</p>
+  <span class="hero-badge">🔥 127 people shopping right now</span>
+</div>
+
+<div class="section">
+  <div class="sec-title">Featured Products</div>
+  <div class="grid" id="product-grid"></div>
+</div>
+
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-item">
+      <div class="ti">🛡️</div><div class="tt">30-Day Free Returns</div>
+      <div class="tx">Not happy? <span class="rlink" id="returns-link">Return policy →</span></div>
+    </div>
+    <div class="trust-item">
+      <div class="ti">🔒</div><div class="tt">Secure Payment</div>
+      <div class="tx">Bank-level encryption on all orders</div>
+    </div>
+    <div class="trust-item">
+      <div class="ti">🚚</div><div class="tt">Fast Shipping</div>
+      <div class="tx">2–3 days, free over $35 <span class="rlink">Details →</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Slide-in -->
+<div class="cart-panel" id="cart-panel">
+  <div class="cart-hdr">
+    <span class="cart-hdr-title">Your Cart</span>
+    <button class="cart-x" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items"><div class="cart-empty">Your cart is empty 🛒</div></div>
+  <div class="cart-ftr" id="cart-ftr" style="display:none">
+    <div class="cart-total"><span>Total</span><span id="cart-total">$0.00</span></div>
+    <button class="checkout-btn" onclick="checkout()">Checkout Securely 🔒</button>
+  </div>
+</div>
+
+<!-- CartGuardian Debug Panel -->
+<div id="cg-debug">
+  <div class="dbg-title">🛒 CARTGUARDIAN DEBUG</div>
+  <div class="dbg-row"><span class="dbg-lbl">Status</span><span class="dbg-val" id="d-status">Connecting...</span></div>
+  <div class="dbg-row"><span class="dbg-lbl">Session</span><span class="dbg-val" id="d-session">—</span></div>
+  <div class="dbg-row"><span class="dbg-lbl">Group</span><span class="dbg-val" id="d-group">—</span></div>
+  <div class="dbg-row"><span class="dbg-lbl">Cart</span><span class="dbg-val" id="d-cart">$0.00</span></div>
+  <div class="dbg-btns">
+    <div class="dbg-note">TRIGGER TEST EVENTS:</div>
+    <button class="dbg-btn" onclick="CG("exit_intent")">⬆️ exit_intent (+50 pts)</button>
+    <button class="dbg-btn" onclick="CG("price_hover")">💰 price_hover (+20 pts)</button>
+    <button class="dbg-btn" onclick="CG("tab_switch")">🔀 tab_switch (+20 pts)</button>
+    <button class="dbg-btn" onclick="CG("returns_hover")">↩️ returns_hover (+18 pts)</button>
+    <button class="dbg-btn" onclick="CG("idle")">💤 idle (+15 pts)</button>
+    <button class="dbg-btn red" onclick="CG("payment_stall")">⛔ payment_stall (+18 pts)</button>
+  </div>
+</div>
+
+<!--
+  CartGuardian Plugin
+  data-server and data-tenant are read from <meta> tags above.
+  Change the meta tags — not this script tag.
+-->
+<script id="cg-script" src="/plugin/tracker.js"></script>
+
+<script>
+// ── Read server config from <meta> tags ────────────────────────
+// This is the ONLY place config appears in this HTML file.
+// No server URLs or tenant IDs are hardcoded anywhere else.
+// Auto-fetch server config from /api/config — no values hardcoded here.
+// The server reads BETA_TENANT_ID and BETA_TENANT_NAME from .env and returns them.
+// Fetch WS URL from /api/config (public), API key from /api/tenant/settings (requires login)
+fetch("/api/config")
+  .then(function(r){ return r.json(); })
+  .then(function(cfg){
+    var script = document.getElementById("cg-script");
+    script.setAttribute("data-server", cfg.wsUrl);
+    // Fetch tenant API key — requires being logged in
+    return fetch("/api/tenant/settings", { credentials: "include" })
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var apiKey = data.tenant && data.tenant.api_key;
+        if (apiKey) {
+          script.setAttribute("data-api-key", apiKey);
+          console.log("[MockStore] API key loaded. CartGuardian ready.");
+        } else {
+          console.warn("[MockStore] Not logged in — redirecting to login page.");
+          window.location.href = "/";
+        }
+      });
+  })
+  .catch(function(e){
+    console.error("[MockStore] Could not load config:", e.message);
+  });
+
+// ── Products ──────────────────────────────────────────────────
+var PRODUCTS = [
+  {id:1,name:"Linen Summer Dress",emoji:"👗",price:89.99,orig:119.99,badge:"sale",cat:"Women"},
+  {id:2,name:"Classic White Tee",emoji:"👕",price:34.99,orig:null,badge:"new",cat:"Unisex"},
+  {id:3,name:"Slim Chino Pants",emoji:"👖",price:74.99,orig:94.99,badge:"sale",cat:"Men"},
+  {id:4,name:"Denim Jacket",emoji:"🧥",price:129.99,orig:null,badge:"hot",cat:"Unisex"},
+  {id:5,name:"Silk Blouse",emoji:"👚",price:64.99,orig:84.99,badge:"sale",cat:"Women"},
+  {id:6,name:"Canvas Sneakers",emoji:"👟",price:59.99,orig:null,badge:"new",cat:"Unisex"},
+  {id:7,name:"Merino Wool Scarf",emoji:"🧣",price:44.99,orig:59.99,badge:"sale",cat:"Accessories"},
+  {id:8,name:"Leather Belt",emoji:"👔",price:39.99,orig:null,badge:null,cat:"Men"},
+];
+var BG=["#fef3f2","#f0fdf4","#eff6ff","#fdf4ff","#fff7ed","#f0fdfa","#fefce8","#f8fafc"];
+var cart = [];
+
+function renderProducts() {
+  document.getElementById("product-grid").innerHTML = PRODUCTS.map(function(p) {
+    return "<div class=\"card\">" +
+      "<div class=\"card-img\" style=\"background:"+BG[(p.id-1)%BG.length]+"\">" + p.emoji + "</div>" +
+      "<div class=\"card-body\">" +
+      (p.badge ? "<div class=\"badge b-"+p.badge+"\">"+p.badge.toUpperCase()+"</div>" : "") +
+      "<div class=\"card-name\">"+p.name+"</div>" +
+      "<div class=\"card-meta\">"+p.cat+"</div>" +
+      "<div class=\"card-foot\">" +
+      "<div class=\"price\">$"+p.price.toFixed(2)+(p.orig?"<span class=\"orig\">$"+p.orig.toFixed(2)+"</span>":"")+"</div>" +
+      "<button class=\"add-btn\" id=\"btn-"+p.id+"\" onclick=\"addToCart("+p.id+")\" >Add</button>" +
+      "</div></div></div>";
+  }).join("");
+}
+
+function addToCart(id) {
+  var p = PRODUCTS.find(function(x){return x.id===id;});
+  var ex = cart.find(function(x){return x.id===id;});
+  if (ex) { ex.qty++; } else { cart.push(Object.assign({},p,{qty:1})); }
+  updateCartUI();
+  var btn = document.getElementById("btn-"+id);
+  btn.textContent = "✓ Added"; btn.classList.add("added");
+  setTimeout(function(){btn.textContent="Add";btn.classList.remove("added");}, 1500);
+  syncCartWithPlugin();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(function(i){return i.id!==id;});
+  updateCartUI();
+  syncCartWithPlugin();
+}
+
+function syncCartWithPlugin() {
+  if (!window.CartGuardian) return;
+  var total = cart.reduce(function(s,i){return s+i.price*i.qty;},0);
+  CartGuardian.updateCart(
+    total.toFixed(2),
+    cart.map(function(i){return {name:i.name,qty:i.qty,price:i.price};}),
+    null
+  );
+  document.getElementById("d-cart").textContent = "$"+total.toFixed(2);
+}
+
+function updateCartUI() {
+  var count = cart.reduce(function(s,i){return s+i.qty;},0);
+  var total = cart.reduce(function(s,i){return s+i.price*i.qty;},0);
+  document.getElementById("cart-count").textContent = count;
+  document.getElementById("cart-total").textContent = "$"+total.toFixed(2);
+  var el = document.getElementById("cart-items");
+  var ftr = document.getElementById("cart-ftr");
+  if (cart.length === 0) {
+    el.innerHTML = "<div class=\"cart-empty\">Your cart is empty 🛒</div>";
+    ftr.style.display = "none";
+  } else {
+    el.innerHTML = cart.map(function(i){
+      return "<div class=\"ci\">" +
+        "<div class=\"ci-img\">"+i.emoji+"</div>" +
+        "<div class=\"ci-info\">" +
+          "<div class=\"ci-name\">"+i.name+(i.qty>1?" x"+i.qty:"")+"</div>" +
+          "<div class=\"ci-price\">$"+(i.price*i.qty).toFixed(2)+"</div>" +
+        "</div>" +
+        "<button class=\"ci-rm\" onclick=\"removeFromCart("+i.id+")\">✕</button>" +
+      "</div>";
+    }).join("");
+    ftr.style.display = "block";
+  }
+}
+
+function toggleCart() { document.getElementById("cart-panel").classList.toggle("open"); }
+function checkout() {
+  if (window.CartGuardian) CartGuardian.trackConversion();
+  alert("Order placed! CartGuardian.trackConversion() fired.");
+}
+
+// Shorthand for debug panel buttons
+function CG(evt) { if (window.CartGuardian) CartGuardian.triggerEvent(evt); }
+
+// ── Update debug panel from CartGuardian events ───────────────
+window.addEventListener("cg:session", function(e) {
+  document.getElementById("d-status").textContent = "🟢 Connected";
+  document.getElementById("d-status").style.color = "#4ade80";
+  document.getElementById("d-session").textContent = e.detail.sessionId.slice(0,12)+"...";
+  document.getElementById("d-group").textContent = e.detail.group === "control" ? "🔵 control" : "🟣 treatment";
+});
+window.addEventListener("cg:intervention", function() {
+  document.getElementById("d-status").textContent = "🎯 Intervention!";
+  document.getElementById("d-status").style.color = "#f59e0b";
+});
+
+// Hover triggers for returns and shipping links
+document.addEventListener("DOMContentLoaded", function() {
+  ["returns-nav","returns-link"].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("mouseenter", function(){ CG("returns_hover"); });
+  });
+});
+
+renderProducts();
+</script>
+
+</body>
+</html>
